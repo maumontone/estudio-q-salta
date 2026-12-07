@@ -39,4 +39,4 @@ Esta carpeta contiene una aplicación web **modular y 100% editable** diseñada 
 
 El repositorio público en tu cuenta de GitHub es `maumontone/estudio-q-salta` (URL: `https://maumontone.github.io/estudio-q-salta/`).
 Cuando edites `config.js`, `styles.css` o `index.html`:
-* Puedes abrir el repo en **GitHub Desktop** (o subir los archivos modificados desde la web de GitHub en la rama `gh-pages`), hacer *Commit & Push*, y en ~30 segundos los cambios estarán en vivo en el link público.
+* Puedes abrir el repo en **GitHub Desktop** (o subir los archivos modificados desde la web de GitHub en la rama `main`), hacer *Commit & Push*, y en ~30 segundos los cambios estarán en vivo en el link público.

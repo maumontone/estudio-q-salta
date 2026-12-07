@@ -1,10 +1,18 @@
 /* ============================================================================
-   MOTOR INTERACTIVO DE LA ENCUESTA Q (NO NECESITAS EDITAR ESTE ARCHIVO)
-   Para editar textos, frases o la URL de Google Sheets, edita: config.js
-   Para editar colores, tipografías o tamaños, edita: styles.css
+   MOTOR INTERACTIVO DE LA ENCUESTA Q — CODIFICACIÓN DIRECTA SOBRE LA GRILLA
+   ============================================================================
+   Flujo ágil:
+   - Paso 0: Portada y datos anonimizados
+   - Paso 1: Codificación directa sobre la Grilla Q (-4 a +4) con:
+       * Ubicación en 1 clic desde el panel de foco superior (o Drag & Drop)
+       * Movimiento a columna libre en 2 clics
+       * Intercambio directo (SWAP) entre tarjetas en 2 clics (o arrastrando
+         una tarjeta encima de otra, incluso si la columna está llena)
+   - Paso 2: Entrevista post-sort breve (+4 y -4)
+   - Paso 3: Envío automático a Google Sheets + respaldo CSV/JSON
    ============================================================================ */
 
-const STORAGE_KEY = "qsort_salta_v1_state";
+const STORAGE_KEY = "qsort_salta_v2_direct_state";
 
 let state = {
   pasoActual: 0,
@@ -15,17 +23,14 @@ let state = {
     filiacionDetalle: "",
     consentimiento: false
   },
-  ordenPresentacion: [], // Orden aleatorio de IDs (1..35) para Paso 1
-  p1Indice: 0,
-  pilas: {},             // stmtId -> "neg" | "neu" | "pos"
+  ordenPresentacion: [], // Orden aleatorio de IDs (1..35)
   grilla: {},            // score ("-4".."+4") -> array de stmtIds
   justificaciones: {},   // stmtId -> string
   comentarioFinal: "",
   enviado: false
 };
 
-let tarjetaActiva = null;   // stmtId seleccionada actualmente en Paso 2
-let filtroBandeja = "all";  // "all" | "pos" | "neg" | "neu"
+let tarjetaActiva = null;   // stmtId actualmente seleccionada (puede ser pendiente o ya ubicada en grilla)
 let ultimoPayload = null;
 
 /* ---------------- INICIALIZACIÓN ---------------- */
@@ -48,9 +53,8 @@ function aplicarTextosDesdeConfig() {
   document.getElementById("uiPortadaIntro").textContent = CONFIG_ESTUDIO.introduccion;
   document.getElementById("uiPortadaResumenPasos").innerHTML = CONFIG_ESTUDIO.resumenPasosHtml;
   document.getElementById("uiTextoConsentimiento").textContent = CONFIG_ESTUDIO.textoConsentimiento;
-  document.getElementById("uiConsignaPaso1").textContent = CONFIG_ESTUDIO.consignaPaso1;
-  document.getElementById("uiConsignaPaso2").textContent = CONFIG_ESTUDIO.consignaPaso2;
-  document.getElementById("uiConsignaPaso3").textContent = CONFIG_ESTUDIO.consignaPaso3;
+  document.getElementById("uiConsignaGrilla").textContent = CONFIG_ESTUDIO.consignaGrilla;
+  document.getElementById("uiConsignaEntrevista").textContent = CONFIG_ESTUDIO.consignaEntrevista;
 
   const sel = document.getElementById("selectFiliacion");
   sel.innerHTML = `<option value="">-- Seleccione una opción --</option>` +
@@ -109,29 +113,31 @@ function irAPaso(numPaso, scrollArriba = true) {
   state.pasoActual = numPaso;
   guardarEstado();
 
-  for (let i = 0; i <= 4; i++) {
+  for (let i = 0; i <= 3; i++) {
     const sec = document.getElementById("step-" + i);
     if (sec) sec.classList.toggle("active", i === numPaso);
   }
 
-  const labels = ["Inicio", "Paso 1 / 3", "Paso 2 / 3", "Paso 3 / 3", "Finalizado"];
+  const labels = ["Inicio", "Paso 1 / 2 · Grilla Q", "Paso 2 / 2 · Entrevista", "Finalizado"];
   document.getElementById("uiStepBadge").textContent = labels[numPaso] || "";
 
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 3; i++) {
     const dot = document.getElementById("dot-" + i);
     if (!dot) continue;
     dot.className = "step-dot" + (i < numPaso ? " done" : (i === numPaso ? " active" : ""));
   }
 
-  if (numPaso === 1) renderPaso1();
-  if (numPaso === 2) renderPaso2();
-  if (numPaso === 3) renderPaso3();
+  if (numPaso === 1) {
+    asegurarTarjetaActivaValida();
+    renderPasoGrilla();
+  }
+  if (numPaso === 2) renderPasoEntrevista();
 
   if (scrollArriba) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 /* ---------------- PASO 0: PORTADA ---------------- */
-function iniciarPaso1() {
+function iniciarGrilla() {
   const idInterna = document.getElementById("inputIdInterna").value.trim();
   const filiacionCat = document.getElementById("selectFiliacion").value.trim();
   const filiacionDetalle = document.getElementById("inputFiliacionDetalle").value.trim();
@@ -156,106 +162,7 @@ function iniciarPaso1() {
   irAPaso(1);
 }
 
-/* ---------------- PASO 1: CLASIFICACIÓN PRELIMINAR ---------------- */
-function renderPaso1() {
-  const total = state.ordenPresentacion.length;
-  const clasificadas = Object.keys(state.pilas).length;
-
-  let cntNeg = 0, cntNeu = 0, cntPos = 0;
-  Object.values(state.pilas).forEach(v => {
-    if (v === "neg") cntNeg++;
-    if (v === "neu") cntNeu++;
-    if (v === "pos") cntPos++;
-  });
-  document.getElementById("cntP1Neg").textContent = cntNeg;
-  document.getElementById("cntP1Neu").textContent = cntNeu;
-  document.getElementById("cntP1Pos").textContent = cntPos;
-
-  if (state.p1Indice >= total && clasificadas === total) {
-    document.getElementById("paso1Tarjetas").style.display = "none";
-    document.getElementById("paso1Resumen").style.display = "block";
-    renderPaso1Resumen();
-    return;
-  }
-
-  if (state.p1Indice >= total) state.p1Indice = total - 1;
-  document.getElementById("paso1Tarjetas").style.display = "block";
-  document.getElementById("paso1Resumen").style.display = "none";
-
-  const stmtId = state.ordenPresentacion[state.p1Indice];
-  const stmt = getStmt(stmtId);
-
-  document.getElementById("p1ProgresoTexto").textContent = `Frase ${state.p1Indice + 1} de ${total} (Código Q${String(stmt.id).padStart(2, "0")})`;
-  document.getElementById("p1Barra").style.width = `${Math.round(((state.p1Indice) / total) * 100)}%`;
-  document.getElementById("p1CardNum").textContent = `Afirmación #${stmt.id}`;
-  document.getElementById("p1CardText").textContent = stmt.texto;
-  document.getElementById("btnP1Anterior").disabled = (state.p1Indice === 0);
-}
-
-function clasificarActual(pila) {
-  const stmtId = state.ordenPresentacion[state.p1Indice];
-  state.pilas[stmtId] = pila;
-  state.p1Indice++;
-  guardarEstado();
-  renderPaso1();
-}
-
-function retrocederPaso1() {
-  if (state.p1Indice > 0) {
-    state.p1Indice--;
-    guardarEstado();
-    renderPaso1();
-  }
-}
-
-function volverATarjetaPaso1() {
-  state.p1Indice = state.ordenPresentacion.length - 1;
-  guardarEstado();
-  renderPaso1();
-}
-
-function moverPilaPaso1(stmtId, nuevaPila) {
-  state.pilas[stmtId] = nuevaPila;
-  guardarEstado();
-  renderPaso1Resumen();
-}
-
-function renderPaso1Resumen() {
-  const cont = document.getElementById("p1ReviewGrid");
-  const grupos = [
-    { key: "neg", titulo: "En desacuerdo", color: "var(--color-desacuerdo)" },
-    { key: "neu", titulo: "Neutral / Indiferente", color: "var(--color-neutral)" },
-    { key: "pos", titulo: "De acuerdo", color: "var(--color-acuerdo)" }
-  ];
-
-  cont.innerHTML = grupos.map(g => {
-    const items = state.ordenPresentacion
-      .filter(id => state.pilas[id] === g.key)
-      .map(id => getStmt(id));
-
-    const itemsHtml = items.length === 0
-      ? `<p class="muted" style="font-size:0.78rem;">Sin frases en este grupo.</p>`
-      : items.map(s => `
-          <div class="mini-review-item">
-            <div><strong>#${s.id}.</strong> ${escapeHtml(s.texto)}</div>
-            <div class="mini-move-btns">
-              ${g.key !== "neg" ? `<button class="mini-move-btn" onclick="moverPilaPaso1(${s.id}, 'neg')">&larr; Desacuerdo</button>` : ""}
-              ${g.key !== "neu" ? `<button class="mini-move-btn" onclick="moverPilaPaso1(${s.id}, 'neu')">Neutral</button>` : ""}
-              ${g.key !== "pos" ? `<button class="mini-move-btn" onclick="moverPilaPaso1(${s.id}, 'pos')">Acuerdo &rarr;</button>` : ""}
-            </div>
-          </div>
-        `).join("");
-
-    return `
-      <div class="pile-col-review">
-        <h4 style="color:${g.color};">${g.titulo} (${items.length})</h4>
-        ${itemsHtml}
-      </div>
-    `;
-  }).join("");
-}
-
-/* ---------------- PASO 2: GRILLA Q FORZADA ---------------- */
+/* ---------------- PASO 1: CODIFICACIÓN DIRECTA SOBRE LA GRILLA Q ---------------- */
 function getUbicacionEnGrilla(stmtId) {
   const numId = Number(stmtId);
   for (const col of CONFIG_GRILLA) {
@@ -264,38 +171,193 @@ function getUbicacionEnGrilla(stmtId) {
   return null;
 }
 
+function getPendientes() {
+  const ubicadas = new Set();
+  CONFIG_GRILLA.forEach(c => (state.grilla[c.score] || []).forEach(id => ubicadas.add(id)));
+  return state.ordenPresentacion.filter(id => !ubicadas.has(id));
+}
+
 function totalUbicadasEnGrilla() {
   return CONFIG_GRILLA.reduce((acc, col) => acc + (state.grilla[col.score] ? state.grilla[col.score].length : 0), 0);
 }
 
-function renderPaso2() {
+function asegurarTarjetaActivaValida() {
+  const pendientes = getPendientes();
+  if (tarjetaActiva === null) {
+    if (pendientes.length > 0) tarjetaActiva = pendientes[0];
+  } else {
+    // Si ya no existe, tomar primera pendiente
+    if (!getStmt(tarjetaActiva)) {
+      tarjetaActiva = pendientes.length > 0 ? pendientes[0] : null;
+    }
+  }
+}
+
+function renderPasoGrilla() {
   const totalUbicadas = totalUbicadasEnGrilla();
   const totalFrases = Q_SET.length;
-  const pendientes = totalFrases - totalUbicadas;
+  const pendientes = getPendientes();
 
-  document.getElementById("p2ContadorUbicadas").textContent = `Ubicadas: ${totalUbicadas} / ${totalFrases}`;
-  document.getElementById("p2PendientesCount").textContent = pendientes;
+  document.getElementById("p1ContadorUbicadas").textContent = `Ubicadas: ${totalUbicadas} / ${totalFrases}`;
+  document.getElementById("p1PendientesCount").textContent = pendientes.length;
 
-  const btnPaso3 = document.getElementById("btnIrPaso3");
-  btnPaso3.disabled = (totalUbicadas !== totalFrases);
-  btnPaso3.textContent = totalUbicadas === totalFrases
+  const btnEnt = document.getElementById("btnIrEntrevista");
+  btnEnt.disabled = (totalUbicadas !== totalFrases);
+  btnEnt.textContent = totalUbicadas === totalFrases
     ? "Continuar a la entrevista breve →"
     : `Continuar a la entrevista breve (${totalUbicadas}/${totalFrases}) →`;
 
-  renderBarraTarjetaActiva();
+  renderDockActivo(pendientes);
   renderGrillaBoard();
-  renderBandejaPendientes();
+  renderBandejaPendientes(pendientes);
 }
 
-function seleccionarTarjeta(stmtId) {
-  const numId = Number(stmtId);
-  tarjetaActiva = (tarjetaActiva === numId) ? null : numId;
-  renderPaso2();
+function renderDockActivo(pendientes) {
+  const dock = document.getElementById("activeDock");
+  const badge = document.getElementById("dockBadge");
+  const title = document.getElementById("dockTitle");
+  const textEl = document.getElementById("dockText");
+  const hintEl = document.getElementById("dockHint");
+  const btnPrev = document.getElementById("btnDockPrev");
+  const btnNext = document.getElementById("btnDockNext");
+  const btnQuitar = document.getElementById("btnDevolverBandeja");
+  const picker = document.getElementById("quickColPicker");
+
+  // Si todas las 35 están ubicadas y ninguna está seleccionada para editar
+  if (tarjetaActiva === null && pendientes.length === 0) {
+    dock.classList.remove("mode-edit");
+    badge.className = "focus-pill";
+    badge.textContent = "Grilla completa (35 / 35)";
+    title.textContent = "¡Todas las afirmaciones fueron ubicadas!";
+    textEl.textContent = "Puede revisar sus elecciones tocando cualquier tarjeta de la grilla para leerla completa, moverla o intercambiarla en 2 clics, o continuar directamente a la entrevista breve.";
+    hintEl.textContent = "";
+    btnPrev.style.display = "none";
+    btnNext.style.display = "none";
+    btnQuitar.style.display = "none";
+    picker.innerHTML = "";
+    return;
+  }
+
+  if (tarjetaActiva === null && pendientes.length > 0) {
+    tarjetaActiva = pendientes[0];
+  }
+
+  const stmt = getStmt(tarjetaActiva);
+  const actualScore = getUbicacionEnGrilla(tarjetaActiva);
+  const enGrilla = actualScore !== null;
+
+  dock.classList.toggle("mode-edit", enGrilla);
+  badge.className = "focus-pill" + (enGrilla ? " edit" : "");
+
+  if (enGrilla) {
+    badge.textContent = `Editando · En columna ${actualScore}`;
+    title.textContent = `Frase #${stmt.id}`;
+    hintEl.textContent = "Toca otra columna libre para moverla, o toca directamente otra tarjeta en la grilla para intercambiarlas (swap):";
+    btnPrev.style.display = "none";
+    btnNext.style.display = "none";
+    btnQuitar.style.display = "inline-flex";
+  } else {
+    const idxPend = pendientes.indexOf(tarjetaActiva);
+    badge.textContent = `Pendiente ${idxPend + 1} de ${pendientes.length}`;
+    title.textContent = `Frase #${stmt.id}`;
+    hintEl.textContent = "1 clic en la columna (-4 a +4) para ubicarla (o toca cualquier tarjeta ya ubicada en la grilla para leerla, moverla o intercambiarla):";
+    btnPrev.style.display = pendientes.length > 1 ? "inline-flex" : "none";
+    btnNext.style.display = pendientes.length > 1 ? "inline-flex" : "none";
+    btnQuitar.style.display = "none";
+  }
+
+  textEl.textContent = stmt.texto;
+
+  picker.innerHTML = CONFIG_GRILLA.map(col => {
+    const usados = state.grilla[col.score].length;
+    const esActual = actualScore === col.score;
+    const lleno = usados >= col.cupo && !esActual;
+    return `
+      <button class="qcp-btn ${col.clase} ${lleno ? 'full' : ''} ${esActual ? 'current-col' : ''}"
+              onclick="ubicarEnColumna(${stmt.id}, '${col.score}')"
+              title="${lleno ? 'Columna llena: toca una tarjeta de esa columna para intercambiarla' : 'Ubicar en ' + col.score}">
+        <span>${col.score}</span>
+        <small>${usados}/${col.cupo}</small>
+      </button>
+    `;
+  }).join("");
 }
 
-function deseleccionarTarjeta() {
-  tarjetaActiva = null;
-  renderPaso2();
+function navegarPendiente(delta) {
+  const pendientes = getPendientes();
+  if (pendientes.length === 0) return;
+  let idx = pendientes.indexOf(tarjetaActiva);
+  if (idx === -1) idx = 0;
+  idx = (idx + delta + pendientes.length) % pendientes.length;
+  tarjetaActiva = pendientes[idx];
+  renderPasoGrilla();
+}
+
+/* Clic sobre una tarjeta YA UBICADA en la grilla:
+   - Si no hay ninguna seleccionada -> la selecciona para leer/mover/intercambiar.
+   - Si ya estaba seleccionada esa misma -> deselecciona (vuelve a la siguiente pendiente si queda).
+   - Si había OTRA tarjeta activa (ya sea de otra columna o de pendientes) -> ¡INTERCAMBIO (SWAP) EN 2 CLICS! */
+function clickTarjetaEnGrilla(clickedId) {
+  const targetId = Number(clickedId);
+
+  if (tarjetaActiva === targetId) {
+    // Deseleccionar: volver a la siguiente pendiente o quedar en modo grilla completa
+    const pendientes = getPendientes();
+    tarjetaActiva = pendientes.length > 0 ? pendientes[0] : null;
+    renderPasoGrilla();
+    return;
+  }
+
+  const activaEnGrilla = tarjetaActiva !== null ? getUbicacionEnGrilla(tarjetaActiva) : null;
+
+  // Caso A: El usuario había seleccionado una tarjeta de la grilla y ahora toca OTRA tarjeta de la grilla -> SWAP directo
+  if (tarjetaActiva !== null && activaEnGrilla !== null) {
+    intercambiarTarjetas(tarjetaActiva, targetId);
+    return;
+  }
+
+  // Caso B: El usuario está revisando/editando o quiere simplemente ver esa tarjeta en el dock -> seleccionarla!
+  // (Así, si tenía una pendiente automática en el dock y toca una tarjeta de la grilla para leerla o cambiarla,
+  //  primero la selecciona en el dock en vez de reemplazarla por accidente. Luego el 2° clic en otra columna o tarjeta la mueve/intercambia!)
+  tarjetaActiva = targetId;
+  renderPasoGrilla();
+}
+
+function intercambiarTarjetas(idA, idB) {
+  const numA = Number(idA);
+  const numB = Number(idB);
+  if (numA === numB) return;
+
+  const colA = getUbicacionEnGrilla(numA);
+  const colB = getUbicacionEnGrilla(numB);
+
+  if (colA !== null && colB !== null) {
+    // Ambas están en la grilla -> intercambiar sus lugares exactos
+    const idxA = state.grilla[colA].indexOf(numA);
+    const idxB = state.grilla[colB].indexOf(numB);
+    if (colA === colB) {
+      state.grilla[colA][idxA] = numB;
+      state.grilla[colA][idxB] = numA;
+    } else {
+      state.grilla[colA][idxA] = numB;
+      state.grilla[colB][idxB] = numA;
+    }
+    mostrarToast(`Intercambiadas: #${numA} (${colB}) ⇄ #${numB} (${colA})`, "ok");
+  } else if (colA === null && colB !== null) {
+    // A venía de pendientes (vía Drag & Drop sobre B) -> A toma el lugar de B y B pasa a pendientes
+    const idxB = state.grilla[colB].indexOf(numB);
+    state.grilla[colB][idxB] = numA;
+    mostrarToast(`#${numA} ubicada en ${colB} (#${numB} volvió a pendientes)`, "ok");
+  } else if (colA !== null && colB === null) {
+    const idxA = state.grilla[colA].indexOf(numA);
+    state.grilla[colA][idxA] = numB;
+    mostrarToast(`#${numB} ubicada en ${colA} (#${numA} volvió a pendientes)`, "ok");
+  }
+
+  const pendientes = getPendientes();
+  tarjetaActiva = pendientes.length > 0 ? pendientes[0] : null;
+  guardarEstado();
+  renderPasoGrilla();
 }
 
 function ubicarEnColumna(stmtId, targetScore) {
@@ -305,77 +367,62 @@ function ubicarEnColumna(stmtId, targetScore) {
 
   const actualScore = getUbicacionEnGrilla(numId);
   if (actualScore === targetScore) {
-    tarjetaActiva = null;
-    renderPaso2();
+    const pendientes = getPendientes();
+    tarjetaActiva = pendientes.length > 0 ? pendientes[0] : null;
+    renderPasoGrilla();
     return;
   }
 
   if (state.grilla[targetScore].length >= colDef.cupo) {
-    mostrarToast(`La columna ${targetScore} ya está completa (${colDef.cupo}/${colDef.cupo}). Quita una tarjeta primero o elige otra columna.`, "error");
+    mostrarToast(`La columna ${targetScore} está llena (${colDef.cupo}/${colDef.cupo}). Para cambiarla, toca directamente la tarjeta de ${targetScore} que quieras intercambiar.`, "error");
     return;
   }
 
-  // Quitar de su columna anterior si estaba ubicada
-  if (actualScore) {
+  if (actualScore !== null) {
     state.grilla[actualScore] = state.grilla[actualScore].filter(id => id !== numId);
   }
 
   state.grilla[targetScore].push(numId);
-  tarjetaActiva = null;
+
+  // Avanzar automáticamente a la siguiente pendiente para máxima velocidad (1 clic por frase)
+  const pendientes = getPendientes();
+  tarjetaActiva = pendientes.length > 0 ? pendientes[0] : null;
   guardarEstado();
-  renderPaso2();
+  renderPasoGrilla();
 }
 
 function devolverActivaABandeja() {
   if (tarjetaActiva === null) return;
   const actualScore = getUbicacionEnGrilla(tarjetaActiva);
-  if (actualScore) {
+  if (actualScore !== null) {
     state.grilla[actualScore] = state.grilla[actualScore].filter(id => id !== tarjetaActiva);
+    mostrarToast(`Frase #${tarjetaActiva} quitada de ${actualScore}.`);
   }
-  tarjetaActiva = null;
+  // Dejar esa misma frase activa en el dock por si quiere reubicarla de inmediato
   guardarEstado();
-  renderPaso2();
+  renderPasoGrilla();
+}
+
+function seleccionarDesdeBandeja(stmtId) {
+  tarjetaActiva = Number(stmtId);
+  renderPasoGrilla();
+  document.getElementById("activeDock").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function vaciarGrilla() {
   if (totalUbicadasEnGrilla() === 0) return;
   if (!confirm("¿Seguro que desea vaciar todas las frases ubicadas en la grilla?")) return;
   CONFIG_GRILLA.forEach(col => { state.grilla[col.score] = []; });
-  tarjetaActiva = null;
+  const pendientes = getPendientes();
+  tarjetaActiva = pendientes.length > 0 ? pendientes[0] : null;
   guardarEstado();
-  renderPaso2();
-}
-
-function renderBarraTarjetaActiva() {
-  const bar = document.getElementById("activeHandBar");
-  if (tarjetaActiva === null) {
-    bar.classList.remove("visible");
-    return;
-  }
-
-  const stmt = getStmt(tarjetaActiva);
-  const actualScore = getUbicacionEnGrilla(tarjetaActiva);
-  bar.classList.add("visible");
-  document.getElementById("activeHandTitle").textContent =
-    actualScore ? `Frase #${stmt.id} (ubicada en ${actualScore})` : `Frase #${stmt.id} seleccionada`;
-  document.getElementById("activeHandText").textContent = stmt.texto;
-  document.getElementById("btnDevolverBandeja").style.display = actualScore ? "inline-flex" : "none";
-
-  const picker = document.getElementById("quickColPicker");
-  picker.innerHTML = CONFIG_GRILLA.map(col => {
-    const usados = state.grilla[col.score].length;
-    const lleno = usados >= col.cupo && actualScore !== col.score;
-    return `
-      <button class="qcp-btn ${col.clase} ${lleno ? 'full' : ''}" ${lleno ? 'disabled' : ''} onclick="ubicarEnColumna(${stmt.id}, '${col.score}')">
-        <span>${col.score}</span>
-        <small>${usados}/${col.cupo}</small>
-      </button>
-    `;
-  }).join("");
+  renderPasoGrilla();
 }
 
 function renderGrillaBoard() {
   const board = document.getElementById("qGridBoard");
+  const activaEnGrilla = tarjetaActiva !== null && getUbicacionEnGrilla(tarjetaActiva) !== null;
+
   board.innerHTML = CONFIG_GRILLA.map(col => {
     const ids = state.grilla[col.score] || [];
     const completo = ids.length === col.cupo;
@@ -385,13 +432,16 @@ function renderGrillaBoard() {
       const id = ids[i];
       if (id !== undefined) {
         const stmt = getStmt(id);
-        const pila = state.pilas[id] || "neu";
         const isSel = tarjetaActiva === id;
+        const swapCls = (activaEnGrilla && !isSel) ? "swap-ready" : "";
         slotsHtml += `
-          <div class="q-slot filled pile-${pila} ${isSel ? 'is-selected' : ''}"
+          <div class="q-slot filled col-${col.clase} ${isSel ? 'is-selected' : ''} ${swapCls}"
                draggable="true"
                ondragstart="onDragStart(event, ${id})"
-               onclick="seleccionarTarjeta(${id})"
+               ondragover="onCardDragOver(event)"
+               ondragleave="onCardDragLeave(event)"
+               ondrop="onDropOnCard(event, ${id})"
+               onclick="clickTarjetaEnGrilla(${id})"
                title="#${id}: ${escapeHtml(stmt.texto)}">
             <div class="slot-num">#${id}</div>
             <div class="slot-snippet">${escapeHtml(stmt.texto)}</div>
@@ -425,7 +475,7 @@ function onEmptySlotClick(score) {
   }
 }
 
-/* Drag & Drop nativo para PC */
+/* Drag & Drop nativo para PC (con soporte de Swap al soltar encima de otra tarjeta) */
 function onDragStart(ev, stmtId) {
   ev.dataTransfer.setData("text/plain", String(stmtId));
   tarjetaActiva = Number(stmtId);
@@ -449,62 +499,47 @@ function onDropCol(ev, targetScore) {
   }
 }
 
-function setTrayFilter(f) {
-  filtroBandeja = f;
-  ["all", "pos", "neg", "neu"].forEach(k => {
-    document.getElementById("trayTab-" + k).classList.toggle("active", k === f);
-  });
-  renderBandejaPendientes();
+function onCardDragOver(ev) {
+  ev.preventDefault();
+  ev.stopPropagation();
+  ev.currentTarget.classList.add("drag-over-card");
 }
 
-function renderBandejaPendientes() {
+function onCardDragLeave(ev) {
+  ev.currentTarget.classList.remove("drag-over-card");
+}
+
+function onDropOnCard(ev, targetCardId) {
+  ev.preventDefault();
+  ev.stopPropagation();
+  ev.currentTarget.classList.remove("drag-over-card");
+  const draggedId = Number(ev.dataTransfer.getData("text/plain"));
+  if (!isNaN(draggedId) && draggedId !== Number(targetCardId)) {
+    intercambiarTarjetas(draggedId, targetCardId);
+  }
+}
+
+function renderBandejaPendientes(pendientes) {
+  const cardSec = document.getElementById("traySectionCard");
   const cont = document.getElementById("trayCardsContainer");
-  const ubicadasSet = new Set();
-  CONFIG_GRILLA.forEach(c => (state.grilla[c.score] || []).forEach(id => ubicadasSet.add(id)));
 
-  // Ordenar pendientes sugerido: primero "pos" (+4/+3), luego "neg" (-4/-3), luego "neu" (0)
-  const pesoPila = { pos: 1, neg: 2, neu: 3 };
-  const pendientesAll = state.ordenPresentacion
-    .filter(id => !ubicadasSet.has(id))
-    .sort((a, b) => (pesoPila[state.pilas[a] || "neu"] - pesoPila[state.pilas[b] || "neu"]));
-
-  const cPos = pendientesAll.filter(id => state.pilas[id] === "pos").length;
-  const cNeg = pendientesAll.filter(id => state.pilas[id] === "neg").length;
-  const cNeu = pendientesAll.filter(id => (state.pilas[id] || "neu") === "neu").length;
-
-  document.getElementById("trayTab-all").textContent = `Todas (${pendientesAll.length})`;
-  document.getElementById("trayTab-pos").textContent = `✔ De acuerdo (${cPos})`;
-  document.getElementById("trayTab-neg").textContent = `✖ En desacuerdo (${cNeg})`;
-  document.getElementById("trayTab-neu").textContent = `— Neutrales (${cNeu})`;
-
-  const filtradas = pendientesAll.filter(id => {
-    if (filtroBandeja === "all") return true;
-    return (state.pilas[id] || "neu") === filtroBandeja;
-  });
-
-  if (pendientesAll.length === 0) {
-    cont.innerHTML = `<div class="info-banner" style="grid-column:1/-1; margin:0;"><strong>¡Excelente!</strong> Ya ubicaste las 35 frases en la grilla. Puedes ajustar cualquier posición o hacer clic en <em>"Continuar a la entrevista breve"</em>.</div>`;
+  if (pendientes.length === 0) {
+    cardSec.style.display = "none";
     return;
   }
 
-  if (filtradas.length === 0) {
-    cont.innerHTML = `<p class="muted" style="grid-column:1/-1;">No quedan frases pendientes en este grupo. Selecciona otra pestaña arriba.</p>`;
-    return;
-  }
-
-  const labelPila = { pos: "De acuerdo", neg: "En desacuerdo", neu: "Neutral" };
-  cont.innerHTML = filtradas.map(id => {
+  cardSec.style.display = "block";
+  cont.innerHTML = pendientes.map(id => {
     const stmt = getStmt(id);
-    const pila = state.pilas[id] || "neu";
     const isSel = tarjetaActiva === id;
     return `
-      <div class="tray-card pile-${pila} ${isSel ? 'is-selected' : ''}"
+      <div class="tray-card ${isSel ? 'is-selected' : ''}"
            draggable="true"
            ondragstart="onDragStart(event, ${id})"
-           onclick="seleccionarTarjeta(${id})">
+           onclick="seleccionarDesdeBandeja(${id})">
         <div class="tray-card-head">
           <span style="color:var(--color-primario);">Frase #${id}</span>
-          <span class="muted" style="font-size:0.72rem;">${labelPila[pila]}</span>
+          ${isSel ? '<span style="color:var(--color-primario); font-size:0.72rem;">● En foco arriba</span>' : ''}
         </div>
         <div class="tray-card-text">${escapeHtml(stmt.texto)}</div>
       </div>
@@ -512,8 +547,8 @@ function renderBandejaPendientes() {
   }).join("");
 }
 
-/* ---------------- PASO 3: ENTREVISTA POST-SORT ---------------- */
-function renderPaso3() {
+/* ---------------- PASO 2: ENTREVISTA POST-SORT ---------------- */
+function renderPasoEntrevista() {
   const idsMas4 = state.grilla["+4"] || [];
   const idsMenos4 = state.grilla["-4"] || [];
 
@@ -541,7 +576,7 @@ function guardarJustificacion(stmtId, texto) {
   guardarEstado();
 }
 
-/* ---------------- PASO 4: ENVÍO Y EXPORTACIÓN ---------------- */
+/* ---------------- PASO 3: ENVÍO Y EXPORTACIÓN ---------------- */
 function construirPayloadFinal() {
   state.comentarioFinal = document.getElementById("inputComentarioFinal").value.trim();
   guardarEstado();
@@ -566,7 +601,7 @@ function construirPayloadFinal() {
     id_participante: state.participante.idInterna,
     filiacion_cat: state.participante.filiacionCat,
     filiacion_detalle: state.participante.filiacionDetalle || "",
-    puntajes_qset: scoresPorId, // {1: -2, 2: +4, ..., 35: 0}
+    puntajes_qset: scoresPorId,
     extremos_mas4: idsMas4.map(id => ({
       id: id,
       texto: getStmt(id).texto,
@@ -577,8 +612,7 @@ function construirPayloadFinal() {
       texto: getStmt(id).texto,
       justificacion: (state.justificaciones[id] || "").trim()
     })),
-    comentario_general: state.comentarioFinal,
-    pilas_preliminares: state.pilas
+    comentario_general: state.comentarioFinal
   };
 }
 
@@ -627,7 +661,7 @@ async function enviarEncuesta() {
 
   btn.disabled = false;
   btn.textContent = "Finalizar y enviar respuestas ✔";
-  irAPaso(4);
+  irAPaso(3);
 }
 
 function descargarCSV() {

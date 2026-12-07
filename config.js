@@ -15,10 +15,9 @@ const CONFIG_ESTUDIO = {
     "Este cuestionario forma parte de una investigación doctoral orientada a identificar y analizar las distintas perspectivas existentes sobre la planificación energética del hábitat urbano en Salta. No hay respuestas correctas ni incorrectas: nos interesa conocer su punto de vista personal.",
 
   resumenPasosHtml:
-    "<strong>¿En qué consiste el ejercicio? (15 a 25 minutos)</strong><br>" +
-    "1. <strong>Clasificación preliminar:</strong> agrupar 35 afirmaciones en tres grupos (Desacuerdo, Neutral, Acuerdo).<br>" +
-    "2. <strong>Ordenamiento en grilla:</strong> ubicar esas 35 afirmaciones en una grilla de -4 (mayor desacuerdo) a +4 (mayor acuerdo).<br>" +
-    "3. <strong>Entrevista breve:</strong> explicar en pocas líneas el porqué de las 4 afirmaciones ubicadas en los extremos.",
+    "<strong>¿En qué consiste el ejercicio? (15 a 20 minutos)</strong><br>" +
+    "1. <strong>Ordenamiento directo en la grilla:</strong> ubicar las 35 afirmaciones en una grilla de -4 (mayor desacuerdo) a +4 (mayor acuerdo), pudiendo moverlas o intercambiarlas en cualquier momento.<br>" +
+    "2. <strong>Entrevista breve:</strong> explicar en pocas líneas el porqué de las 4 afirmaciones ubicadas en los extremos (+4 y -4).",
 
   textoConsentimiento:
     "Comprendo que mi participación es voluntaria, que las respuestas serán tratadas de forma estrictamente anónima y con fines exclusivamente académicos y científicos.",
@@ -36,11 +35,9 @@ const CONFIG_ESTUDIO = {
   ],
 
   // --- Consignas de cada etapa ---
-  consignaPaso1:
-    "Lea cada afirmación y agrúpela de forma tentativa en tres grandes grupos según su grado de acuerdo o desacuerdo. Podrá modificar estas elecciones al armar la grilla definitiva.",
-  consignaPaso2:
-    "Ubique las 35 afirmaciones en la grilla según su grado de acuerdo (+4) o desacuerdo (-4). Las columnas de los extremos son las más importantes. En el centro (-1, 0, +1) van las frases que le generan indiferencia, neutralidad o menor prioridad.",
-  consignaPaso3:
+  consignaGrilla:
+    "Ubique cada afirmación directamente en la grilla desde -4 (mayor desacuerdo) hasta +4 (mayor acuerdo). Las columnas de los extremos son las más importantes; el centro (-1, 0, +1) refleja neutralidad o menor prioridad. Puede mover o intercambiar cualquier tarjeta ya ubicada en 2 clics (o arrastrándola en PC).",
+  consignaEntrevista:
     "Para comprender mejor su punto de vista, le pedimos comentar brevemente por qué ubicó las siguientes afirmaciones en los extremos de la grilla (+4 y -4).",
 
   // --- Comportamiento ---
