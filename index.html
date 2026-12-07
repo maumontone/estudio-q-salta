@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estudio Q — Planificación energética del hábitat urbano para Salta</title>
+  <!-- Diseño editable en styles.css -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ======================================================================
+       ENCABEZADO FIJO Y BARRA DE PROGRESO
+       (Los textos se cargan automáticamente desde config.js)
+       ====================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-block">
+          <span class="brand-inst" id="uiInstitucion">INENCO (CONICET — UNSa)</span>
+          <h1 class="brand-title" id="uiTitulo">Planificación energética del hábitat urbano para Salta</h1>
+        </div>
+        <span class="step-badge" id="uiStepBadge">Inicio</span>
+      </div>
+      <div class="stepper" aria-label="Progreso de la encuesta">
+        <div class="step-dot active" id="dot-0"></div>
+        <div class="step-dot" id="dot-1"></div>
+        <div class="step-dot" id="dot-2"></div>
+        <div class="step-dot" id="dot-3"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- ====================================================================
+         PASO 0: PORTADA, CONSENTIMIENTO Y DATOS ANONIMIZADOS
+         ==================================================================== -->
+    <section id="step-0" class="step-section active">
+      <div class="card">
+        <h2 id="uiPortadaTitulo">Estudio de Percepciones Sociales (Metodología Q)</h2>
+        <p id="uiPortadaIntro" class="muted"></p>
+
+        <div class="info-banner" id="uiPortadaResumenPasos"></div>
+
+        <h3>Identificación anonimizada del participante</h3>
+        <p class="muted" style="margin-top:0;">No solicitamos nombre real, domicilio ni datos personales identificables.</p>
+
+        <div class="form-group">
+          <label class="form-label" for="inputIdInterna">ID interna / Seudónimo *</label>
+          <input type="text" id="inputIdInterna" class="form-input" maxlength="20" placeholder="Ej.: P01 o un seudónimo corto (máx. 12 caracteres)" />
+          <span class="form-hint">Usa el código provisto por el equipo de investigación o un seudónimo libre.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="selectFiliacion">Filiación institucional / Rol relativo al estudio *</label>
+          <select id="selectFiliacion" class="form-select"></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="inputFiliacionDetalle">Especificación breve de área o rol (opcional)</label>
+          <input type="text" id="inputFiliacionDetalle" class="form-input" maxlength="100" placeholder="Ej.: Área técnica de vivienda / Investigación en energías / Usuario residencial" />
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="checkConsentimiento" />
+            <span id="uiTextoConsentimiento"></span>
+          </label>
+        </div>
+
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button class="btn btn-primary" onclick="iniciarPaso1()">Comenzar clasificación preliminar &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PASO 1: CLASIFICACIÓN PRELIMINAR EN 3 PILAS
+         ==================================================================== -->
+    <section id="step-1" class="step-section">
+      <div class="card">
+        <h2>Paso 1 de 3 — Clasificación preliminar</h2>
+        <p class="muted" id="uiConsignaPaso1"></p>
+
+        <!-- Vista de tarjeta individual -->
+        <div id="paso1Tarjetas">
+          <div class="progress-meta">
+            <span id="p1ProgresoTexto">Frase 1 de 35</span>
+            <button class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" id="btnP1Anterior" onclick="retrocederPaso1()">&larr; Anterior</button>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="p1Barra" style="width:0%;"></div>
+          </div>
+
+          <div class="focus-card">
+            <div class="focus-card-num" id="p1CardNum">Frase #</div>
+            <p class="focus-card-text" id="p1CardText"></p>
+          </div>
+
+          <div class="pile-actions">
+            <button class="pile-btn pile-btn-neg" onclick="clasificarActual('neg')">
+              <span class="pile-icon">&#10006;</span>
+              <span>En desacuerdo</span>
+            </button>
+            <button class="pile-btn pile-btn-neu" onclick="clasificarActual('neu')">
+              <span class="pile-icon">&#8212;</span>
+              <span>Neutral / Indiferente</span>
+            </button>
+            <button class="pile-btn pile-btn-pos" onclick="clasificarActual('pos')">
+              <span class="pile-icon">&#10004;</span>
+              <span>De acuerdo</span>
+            </button>
+          </div>
+
+          <div class="pile-counters">
+            <div class="pile-counter-box" style="color:var(--color-desacuerdo);">En desacuerdo: <span id="cntP1Neg">0</span></div>
+            <div class="pile-counter-box" style="color:var(--color-neutral);">Neutrales: <span id="cntP1Neu">0</span></div>
+            <div class="pile-counter-box" style="color:var(--color-acuerdo);">De acuerdo: <span id="cntP1Pos">0</span></div>
+          </div>
+        </div>
+
+        <!-- Vista de revisión una vez clasificadas las 35 -->
+        <div id="paso1Resumen" style="display:none;">
+          <div class="info-banner">
+            <strong>¡Clasificación preliminar completada (35/35)!</strong> Puedes revisar tus tres grupos abajo y mover alguna frase si lo deseas, o pasar directamente a ubicarlas en la grilla definitiva.
+          </div>
+          <div class="btn-row" style="margin-top:8px; margin-bottom:14px;">
+            <button class="btn btn-secondary" onclick="volverATarjetaPaso1()">&larr; Revisar última frase</button>
+            <button class="btn btn-primary" onclick="irAPaso(2)">Pasar a la Grilla Q definitiva &rarr;</button>
+          </div>
+          <div class="piles-review-grid" id="p1ReviewGrid"></div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="irAPaso(2)">Pasar a la Grilla Q definitiva &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PASO 2: GRILLA Q DE DISTRIBUCIÓN FORZADA (-4 A +4, N = 35)
+         ==================================================================== -->
+    <section id="step-2" class="step-section">
+      <div class="card" style="padding-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+          <div>
+            <h2 style="margin-bottom:4px;">Paso 2 de 3 — Grilla de ordenamiento (Q-Sort)</h2>
+            <p class="muted" id="uiConsignaPaso2" style="margin:0;"></p>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="step-badge" id="p2ContadorUbicadas">Ubicadas: 0 / 35</span>
+            <button class="btn btn-danger-outline" onclick="vaciarGrilla()">Vaciar grilla</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel flotante cuando hay una tarjeta seleccionada (Ideal en móvil y PC) -->
+      <div id="activeHandBar" class="active-hand-bar">
+        <div class="active-hand-header">
+          <strong id="activeHandTitle" style="font-size:0.84rem; color:var(--color-primario);">Frase seleccionada</strong>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-secondary" id="btnDevolverBandeja" style="padding:4px 9px; font-size:0.75rem; display:none;" onclick="devolverActivaABandeja()">Quitar de grilla</button>
+            <button class="btn btn-secondary" style="padding:4px 9px; font-size:0.75rem;" onclick="deseleccionarTarjeta()">Cerrar</button>
+          </div>
+        </div>
+        <p id="activeHandText" class="active-hand-text"></p>
+        <div style="font-size:0.76rem; font-weight:700; color:var(--color-texto-secundario); margin-bottom:6px;">
+          Toca la columna donde deseas ubicar esta frase:
+        </div>
+        <div class="quick-col-picker" id="quickColPicker"></div>
+      </div>
+
+      <!-- Pirámide / Grilla de 9 columnas -->
+      <div class="card">
+        <div class="q-grid-scroll">
+          <div class="q-grid" id="qGridBoard"></div>
+        </div>
+        <div class="grid-scale-caption">
+          <span>&larr; Mayor desacuerdo (-4)</span>
+          <span>Neutral / Indiferente (0)</span>
+          <span>Mayor acuerdo (+4) &rarr;</span>
+        </div>
+      </div>
+
+      <!-- Bandeja de tarjetas pendientes agrupadas por la clasificación del Paso 1 -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <h3 style="margin:0;">Frases pendientes de ubicar (<span id="p2PendientesCount">35</span>)</h3>
+          <span class="muted" style="font-size:0.78rem;">Toca una frase para ubicarla (o arrástrala a la grilla en PC)</span>
+        </div>
+
+        <div class="tray-tabs">
+          <button class="tray-tab active" id="trayTab-all" onclick="setTrayFilter('all')">Todas</button>
+          <button class="tray-tab" id="trayTab-pos" onclick="setTrayFilter('pos')">&#10004; De acuerdo</button>
+          <button class="tray-tab" id="trayTab-neg" onclick="setTrayFilter('neg')">&#10006; En desacuerdo</button>
+          <button class="tray-tab" id="trayTab-neu" onclick="setTrayFilter('neu')">&#8212; Neutrales</button>
+        </div>
+
+        <div class="tray-cards" id="trayCardsContainer"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="irAPaso(1)">&larr; Volver al Paso 1</button>
+          <button class="btn btn-primary" id="btnIrPaso3" onclick="irAPaso(3)" disabled>Continuar a la entrevista breve (0/35) &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PASO 3: ENTREVISTA POST-SORT (JUSTIFICACIÓN DE EXTREMOS)
+         ==================================================================== -->
+    <section id="step-3" class="step-section">
+      <div class="card">
+        <h2>Paso 3 de 3 — Entrevista breve sobre sus elecciones</h2>
+        <p class="muted" id="uiConsignaPaso3"></p>
+
+        <h3 style="color:var(--color-acuerdo); margin-top:16px;">Frases con MAYOR ACUERDO (+4)</h3>
+        <div id="extremosMas4"></div>
+
+        <h3 style="color:var(--color-desacuerdo); margin-top:20px;">Frases con MAYOR DESACUERDO (-4)</h3>
+        <div id="extremosMenos4"></div>
+
+        <div class="form-group" style="margin-top:20px;">
+          <label class="form-label" for="inputComentarioFinal">Comentarios adicionales (opcional)</label>
+          <textarea id="inputComentarioFinal" class="form-textarea" placeholder="¿Hubo alguna frase del centro (0) que te resultó difícil de ubicar, o consideras que faltó abordar algún aspecto clave de la energía y el hábitat en Salta?"></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="irAPaso(2)">&larr; Modificar Grilla Q</button>
+          <button class="btn btn-primary" id="btnEnviarEncuesta" onclick="enviarEncuesta()">Finalizar y enviar respuestas &#10004;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PASO 4: CONFIRMACIÓN, ENVÍO Y RESPALDO
+         ==================================================================== -->
+    <section id="step-4" class="step-section">
+      <div class="card" style="text-align:center; padding:30px 20px;">
+        <div style="font-size:2.4rem; margin-bottom:8px;">&#9989;</div>
+        <h2 style="color:var(--color-acuerdo);">¡Muchas gracias por participar!</h2>
+        <p id="uiEstadoEnvio" class="muted" style="max-width:560px; margin:0 auto 18px auto;"></p>
+
+        <div class="info-banner" style="text-align:left; max-width:600px; margin:14px auto;">
+          <strong>Resumen de registro:</strong>
+          <div id="uiResumenFinal" style="margin-top:6px; font-size:0.86rem;"></div>
+        </div>
+
+        <div class="btn-row" style="justify-content:center; margin-top:20px;">
+          <button class="btn btn-primary" onclick="descargarCSV()">&#128190; Descargar respaldo CSV (R / Ken-Q)</button>
+          <button class="btn btn-secondary" onclick="descargarJSON()">&#128196; Descargar JSON completo</button>
+          <button class="btn btn-secondary" onclick="copiarResumen()">&#128203; Copiar resumen</button>
+        </div>
+
+        <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--color-borde);">
+          <button class="btn btn-danger-outline" onclick="reiniciarParaNuevoParticipante()">Iniciar una nueva encuesta en este dispositivo</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- ======================================================================
+       SCRIPTS: 1) Configuración y Frases editables  2) Motor de la App
+       ====================================================================== -->
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
