@@ -1,43 +1,67 @@
 /* ============================================================================
-   ARCHIVO DE CONFIGURACIÓN Y CONTENIDO EDITABLE (config.js)
+   ARCHIVO MAESTRO DE CONTENIDO Y PREÁMBULO EDITABLE (config.js)
    ============================================================================
-   Aquí puedes modificar todos los textos, consignas, opciones de filiación,
-   las 35 afirmaciones (Q_SET) y la URL de conexión con Google Sheets sin tocar
-   el resto del código.
+   ATAJO RÁPIDO EN GITHUB:
+   Para cambiar el preámbulo, las etiquetas de la portada, las consignas o la
+   URL de Google Sheets, abre este archivo en tu repositorio y haz clic en el
+   ícono de lápiz (Edit). Guarda con "Commit changes" y la web se actualiza en
+   ~30 segundos.
    ============================================================================ */
 
 const CONFIG_ESTUDIO = {
-  // --- Encabezado y Portada ---
+  // --- 1. ENCABEZADO Y PREÁMBULO DE PORTADA (EDITABLE AQUÍ) ---
   institucion: "INENCO (CONICET — UNSa) · Doctorado en Ciencias (Área Energías Renovables)",
   titulo: "Planificación energética del hábitat urbano para Salta",
-  subtitulo: "Estudio de Percepciones Sociales (Metodología Q)",
-  introduccion:
-    "Este cuestionario forma parte de una investigación doctoral orientada a identificar y analizar las distintas perspectivas existentes sobre la planificación energética del hábitat urbano en Salta. No hay respuestas correctas ni incorrectas: nos interesa conocer su punto de vista personal.",
+  subtitulo: "Encuesta de Percepciones Sociales (Metodología Q)",
+
+  // Preámbulo / contexto de la investigación doctoral (puedes usar párrafos con <br><br>)
+  preambuloHtml:
+    "Esta encuesta forma parte de una <strong>investigación doctoral</strong> desarrollada en el Instituto de Investigaciones en Energía No Convencional (INENCO — CONICET / Universidad Nacional de Salta). Su propósito es identificar y analizar las distintas perspectivas sociales existentes en torno a la <strong>planificación energética del hábitat urbano en Salta</strong>.<br><br>" +
+    "No existen respuestas correctas ni incorrectas: el valor del estudio radica en recoger la diversidad real de miradas sobre el acceso a la energía, las viviendas, las tarifas, las prácticas de consumo y la transición solar.",
 
   resumenPasosHtml:
-    "<strong>¿En qué consiste el ejercicio? (15 a 20 minutos)</strong><br>" +
-    "1. <strong>Ordenamiento directo en la grilla:</strong> ubicar las 35 afirmaciones en una grilla de -4 (mayor desacuerdo) a +4 (mayor acuerdo), pudiendo moverlas o intercambiarlas en cualquier momento.<br>" +
-    "2. <strong>Entrevista breve:</strong> explicar en pocas líneas el porqué de las 4 afirmaciones ubicadas en los extremos (+4 y -4).",
+    "<strong>¿Cómo funciona esta encuesta? (Duración estimada: 15 a 20 minutos)</strong><br>" +
+    "1. <strong>Portada y datos:</strong> completar una breve identificación anónima en escritura libre.<br>" +
+    "2. <strong>Grilla Q:</strong> ordenar 35 afirmaciones directamente en un tablero desde -4 (mayor desacuerdo) hasta +4 (mayor acuerdo), pudiendo moverlas o intercambiarlas en cualquier momento.<br>" +
+    "3. <strong>Preguntas de cierre:</strong> responder brevemente por escrito por qué ubicó las 4 afirmaciones seleccionadas en los extremos (+4 y -4).",
 
+  // --- 2. ETIQUETAS Y TEXTOS DE AYUDA DE LA PORTADA (ESCRITURA LIBRE) ---
+  camposPortada: {
+    tituloSeccion: "Datos del participante",
+    subtituloSeccion: "Complete los siguientes campos en sus propias palabras.",
+
+    idLabel: "Identificador o seudónimo *",
+    idPlaceholder: "Ej.: iniciales, apodo o seudónimo de su elección",
+    idAyuda: "Se utiliza únicamente como referencia anónima para diferenciar cada encuesta.",
+
+    pertenenciaLabel: "Pertenencia institucional, ocupación o rol vinculado al tema *",
+    pertenenciaPlaceholder: "Ej.: organismo público, empresa de servicios, docencia/investigación, organización barrial, vecino/a...",
+    pertenenciaAyuda: "Escritura libre: describa brevemente desde qué lugar, actividad o experiencia responde.",
+
+    contextoLabel: "Aclaración adicional de área o trayectoria (opcional)",
+    contextoPlaceholder: "Opcional: ámbito específico de trabajo, especialidad o comentario breve de contexto"
+  },
+
+  // --- 3. CONFIDENCIALIDAD Y CONSENTIMIENTO ---
   notaConfidencialidad:
-    "Toda la información proporcionada en este formulario será anonimizada y resguardada bajo estricta confidencialidad. Los datos se utilizarán exclusivamente con fines de investigación académica y científica en el marco de esta tesis doctoral (INENCO–CONICET / UNSa), sin divulgación de identidades individuales.",
+    "Toda la información proporcionada en esta encuesta será anonimizada y resguardada bajo estricta confidencialidad. Los datos serán utilizados exclusivamente con fines de investigación académica y científica en el marco de esta tesis doctoral (INENCO–CONICET / UNSa), sin divulgación de identidades individuales.",
 
   textoConsentimiento:
     "Comprendo que mi participación es voluntaria y acepto que mis respuestas anonimizadas sean analizadas con fines de investigación académica.",
 
-  // --- Consignas de cada etapa ---
+  // --- 4. CONSIGNAS DE LA GRILLA Q Y PREGUNTAS DE CIERRE ---
   consignaGrilla:
     "Ubique cada afirmación directamente en el tablero desde -4 (mayor desacuerdo) hasta +4 (mayor acuerdo). Las columnas de los extremos son las más importantes; el centro (-1, 0, +1) refleja neutralidad o menor prioridad. Puede mover o intercambiar cualquier ficha ya ubicada en 2 clics (o arrastrándola en PC).",
-  consignaEntrevista:
-    "Para comprender mejor su punto de vista, le pedimos comentar brevemente por qué ubicó las siguientes afirmaciones en los extremos del tablero (+4 y -4).",
+  consignaCierre:
+    "Para completar la encuesta y comprender mejor su perspectiva, le pedimos responder brevemente por escrito por qué ubicó las siguientes afirmaciones en los extremos del tablero (+4 y -4).",
 
-  // --- Comportamiento ---
-  // true = cada participante ve las 35 frases en un orden aleatorio distinto en el Paso 1
+  // --- 5. COMPORTAMIENTO ---
+  // true = cada participante recibe las 35 fichas en un orden aleatorio distinto
   mezclarOrdenPorParticipante: true,
 
-  // --- Conexión automática con Google Sheets ---
-  // Pega aquí la URL obtenida al implementar google_apps_script.js en Google Sheets.
-  // Mientras esté vacía (""), la app funciona en modo local con descarga CSV/JSON.
+  // --- 6. CONEXIÓN AUTOMÁTICA CON TU GOOGLE DRIVE / GOOGLE SHEETS ---
+  // Pega aquí la URL obtenida al implementar google_apps_script.js en tu planilla
+  // dentro de tu carpeta de Drive. Mientras esté vacía (""), funciona con descarga local.
   GOOGLE_SCRIPT_URL: ""
 };
 
@@ -46,21 +70,21 @@ const CONFIG_ESTUDIO = {
    Suma de cupos: 2 + 3 + 4 + 5 + 7 + 5 + 4 + 3 + 2 = 35
    ============================================================================ */
 const CONFIG_GRILLA = [
-  { score: "-4", cupo: 2, clase: "neg" },
-  { score: "-3", cupo: 3, clase: "neg" },
-  { score: "-2", cupo: 4, clase: "neg" },
-  { score: "-1", cupo: 5, clase: "neg" },
-  { score: "0",  cupo: 7, clase: "neu" },
-  { score: "+1", cupo: 5, clase: "pos" },
-  { score: "+2", cupo: 4, clase: "pos" },
-  { score: "+3", cupo: 3, clase: "pos" },
-  { score: "+4", cupo: 2, clase: "pos" }
+  { score: "-4", cupo: 2, clase: "neg", tono: "tone-m4" },
+  { score: "-3", cupo: 3, clase: "neg", tono: "tone-m3" },
+  { score: "-2", cupo: 4, clase: "neg", tono: "tone-m2" },
+  { score: "-1", cupo: 5, clase: "neg", tono: "tone-m1" },
+  { score: "0",  cupo: 7, clase: "neu", tono: "tone-0"  },
+  { score: "+1", cupo: 5, clase: "pos", tono: "tone-p1" },
+  { score: "+2", cupo: 4, clase: "pos", tono: "tone-p2" },
+  { score: "+3", cupo: 3, clase: "pos", tono: "tone-p3" },
+  { score: "+4", cupo: 2, clase: "pos", tono: "tone-p4" }
 ];
 
 /* ============================================================================
    Q-SET DEFINITIVO (35 AFIRMACIONES NUMERADAS ALEATORIAMENTE, SEMILLA = 2026)
-   Nota: El campo "tema" (ECE, PEC, HI, G&R, TES) y "id_concourse" se conservan
-   como referencia interna para el análisis, pero NO se muestran al participante.
+   Nota: "tema" (ECE, PEC, HI, G&R, TES) e "id_concourse" se conservan como
+   referencia interna para el análisis y NO se muestran al participante.
    ============================================================================ */
 const Q_SET = [
   {

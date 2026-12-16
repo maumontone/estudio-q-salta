@@ -41,6 +41,17 @@
   --color-acuerdo-bg: #eef7f3;
   --color-acuerdo-borde: #b1dbc8;
 
+  /* --- Escala Gradiente Orgánica de 9 Tonos (-4 Arcilla -> 0 Piedra -> +4 Bosque) --- */
+  --tone-m4-bg: #9f2b2b; --tone-m4-txt: #ffffff; --tone-m4-brd: #7f1d1d;
+  --tone-m3-bg: #c24b3e; --tone-m3-txt: #ffffff; --tone-m3-brd: #a3382c;
+  --tone-m2-bg: #df7d61; --tone-m2-txt: #ffffff; --tone-m2-brd: #c86448;
+  --tone-m1-bg: #f1b89e; --tone-m1-txt: #5c2214; --tone-m1-brd: #dfa084;
+  --tone-0-bg:  #eae5d9; --tone-0-txt:  #49453e; --tone-0-brd:  #cfc8b8;
+  --tone-p1-bg: #c7e1cf; --tone-p1-txt: #184231; --tone-p1-brd: #a7ccb3;
+  --tone-p2-bg: #88be9d; --tone-p2-txt: #103325; --tone-p2-brd: #6aa783;
+  --tone-p3-bg: #458c6c; --tone-p3-txt: #ffffff; --tone-p3-brd: #337356;
+  --tone-p4-bg: #1f4e3d; --tone-p4-txt: #ffffff; --tone-p4-brd: #14372b;
+
   /* --- Tipografía Editorial + Ficha de Catálogo --- */
   --fuente-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --fuente-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -795,6 +806,106 @@ body {
   color: var(--color-texto);
   line-height: 1.45;
 }
+
+/* ============================================================================
+   GRADIENTE CROMÁTICO DE 9 TONOS (CABECERAS, BOTONES DOCK, FICHAS Y MINI-MAPA)
+   ============================================================================ */
+.q-col-head.tone-m4, .qcp-btn.tone-m4:not(.current-col) { background: var(--tone-m4-bg); color: var(--tone-m4-txt); border-color: var(--tone-m4-brd); }
+.q-col-head.tone-m3, .qcp-btn.tone-m3:not(.current-col) { background: var(--tone-m3-bg); color: var(--tone-m3-txt); border-color: var(--tone-m3-brd); }
+.q-col-head.tone-m2, .qcp-btn.tone-m2:not(.current-col) { background: var(--tone-m2-bg); color: var(--tone-m2-txt); border-color: var(--tone-m2-brd); }
+.q-col-head.tone-m1, .qcp-btn.tone-m1:not(.current-col) { background: var(--tone-m1-bg); color: var(--tone-m1-txt); border-color: var(--tone-m1-brd); }
+.q-col-head.tone-0,  .qcp-btn.tone-0:not(.current-col)  { background: var(--tone-0-bg);  color: var(--tone-0-txt);  border-color: var(--tone-0-brd);  }
+.q-col-head.tone-p1, .qcp-btn.tone-p1:not(.current-col) { background: var(--tone-p1-bg); color: var(--tone-p1-txt); border-color: var(--tone-p1-brd); }
+.q-col-head.tone-p2, .qcp-btn.tone-p2:not(.current-col) { background: var(--tone-p2-bg); color: var(--tone-p2-txt); border-color: var(--tone-p2-brd); }
+.q-col-head.tone-p3, .qcp-btn.tone-p3:not(.current-col) { background: var(--tone-p3-bg); color: var(--tone-p3-txt); border-color: var(--tone-p3-brd); }
+.q-col-head.tone-p4, .qcp-btn.tone-p4:not(.current-col) { background: var(--tone-p4-bg); color: var(--tone-p4-txt); border-color: var(--tone-p4-brd); }
+
+.qcp-btn.tone-m4 small, .qcp-btn.tone-m3 small, .qcp-btn.tone-m2 small,
+.qcp-btn.tone-p3 small, .qcp-btn.tone-p4 small {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.qcp-btn.current-col {
+  box-shadow: 0 0 0 2.5px var(--color-sol);
+  transform: translateY(-1px);
+}
+
+.q-slot.filled.tone-m4 { border-top-color: var(--tone-m4-bg); }
+.q-slot.filled.tone-m3 { border-top-color: var(--tone-m3-bg); }
+.q-slot.filled.tone-m2 { border-top-color: var(--tone-m2-bg); }
+.q-slot.filled.tone-m1 { border-top-color: var(--tone-m1-bg); }
+.q-slot.filled.tone-0  { border-top-color: var(--tone-0-brd); }
+.q-slot.filled.tone-p1 { border-top-color: var(--tone-p1-brd); }
+.q-slot.filled.tone-p2 { border-top-color: var(--tone-p2-bg); }
+.q-slot.filled.tone-p3 { border-top-color: var(--tone-p3-bg); }
+.q-slot.filled.tone-p4 { border-top-color: var(--tone-p4-bg); }
+
+/* Mini-mapa interactivo de avance de las 35 fichas */
+.minimap-wrap {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--sombra-ficha);
+}
+
+.minimap-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-size: 0.76rem;
+  color: var(--color-texto-secundario);
+  flex-wrap: wrap;
+}
+
+.minimap-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.mm-cell {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid var(--color-borde);
+  background: var(--color-superficie-alt);
+  color: var(--color-texto-suave);
+  font-family: var(--fuente-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.12s;
+  padding: 0;
+}
+
+.mm-cell:hover {
+  transform: scale(1.1);
+  border-color: var(--color-primario);
+}
+
+.mm-cell.is-active {
+  box-shadow: 0 0 0 2px var(--color-sol);
+  border-color: var(--color-sol);
+  transform: scale(1.1);
+  z-index: 2;
+}
+
+.mm-cell.tone-m4 { background: var(--tone-m4-bg); color: var(--tone-m4-txt); border-color: var(--tone-m4-brd); }
+.mm-cell.tone-m3 { background: var(--tone-m3-bg); color: var(--tone-m3-txt); border-color: var(--tone-m3-brd); }
+.mm-cell.tone-m2 { background: var(--tone-m2-bg); color: var(--tone-m2-txt); border-color: var(--tone-m2-brd); }
+.mm-cell.tone-m1 { background: var(--tone-m1-bg); color: var(--tone-m1-txt); border-color: var(--tone-m1-brd); }
+.mm-cell.tone-0  { background: var(--tone-0-bg);  color: var(--tone-0-txt);  border-color: var(--tone-0-brd);  }
+.mm-cell.tone-p1 { background: var(--tone-p1-bg); color: var(--tone-p1-txt); border-color: var(--tone-p1-brd); }
+.mm-cell.tone-p2 { background: var(--tone-p2-bg); color: var(--tone-p2-txt); border-color: var(--tone-p2-brd); }
+.mm-cell.tone-p3 { background: var(--tone-p3-bg); color: var(--tone-p3-txt); border-color: var(--tone-p3-brd); }
+.mm-cell.tone-p4 { background: var(--tone-p4-bg); color: var(--tone-p4-txt); border-color: var(--tone-p4-brd); }
 
 /* ============================================================================
    TOAST Y RESPONSIVE MÓVIL

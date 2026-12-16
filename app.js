@@ -1,13 +1,13 @@
 /* ============================================================================
    MOTOR INTERACTIVO DE LA ENCUESTA Q — MESA DE TRABAJO CON 3 SOLAPAS
    ============================================================================
-   - Solapa 1: Portada, registro de escritura libre y confidencialidad
-   - Solapa 2: Codificación directa sobre el tablero Q (-4 a +4) con 1 clic /
-               intercambio (SWAP) en 2 clics + Drag & Drop en PC
-   - Solapa 3: Entrevista post-sort breve (+4 y -4) + envío / respaldo CSV-JSON
+   - Solapa 1: Portada, preámbulo doctoral y datos en escritura libre
+   - Solapa 2: Codificación directa sobre el tablero Q (-4 a +4, gradiente 9 tonos)
+               + mini-mapa interactivo de 35 fichas + swap en 2 clics
+   - Solapa 3: Preguntas de cierre (+4 y -4) + envío a Google Drive/Sheets
    ============================================================================ */
 
-const STORAGE_KEY = "qsort_salta_v3_cd_state";
+const STORAGE_KEY = "qsort_salta_v4_state";
 
 let state = {
   pasoActual: 0,
@@ -41,16 +41,31 @@ function initApp() {
 }
 
 function aplicarTextosDesdeConfig() {
-  document.title = "Estudio Q — " + CONFIG_ESTUDIO.titulo;
+  document.title = "Encuesta Q — " + CONFIG_ESTUDIO.titulo;
   document.getElementById("uiInstitucion").textContent = CONFIG_ESTUDIO.institucion;
   document.getElementById("uiTitulo").textContent = CONFIG_ESTUDIO.titulo;
   document.getElementById("uiPortadaTitulo").textContent = CONFIG_ESTUDIO.subtitulo;
-  document.getElementById("uiPortadaIntro").textContent = CONFIG_ESTUDIO.introduccion;
+  document.getElementById("uiPortadaPreambulo").innerHTML = CONFIG_ESTUDIO.preambuloHtml;
   document.getElementById("uiPortadaResumenPasos").innerHTML = CONFIG_ESTUDIO.resumenPasosHtml;
+
+  const cp = CONFIG_ESTUDIO.camposPortada;
+  document.getElementById("uiCamposTitulo").textContent = cp.tituloSeccion;
+  document.getElementById("uiCamposSubtitulo").textContent = cp.subtituloSeccion;
+  document.getElementById("uiLabelId").textContent = cp.idLabel;
+  document.getElementById("inputIdInterna").placeholder = cp.idPlaceholder;
+  document.getElementById("uiAyudaId").textContent = cp.idAyuda;
+
+  document.getElementById("uiLabelPertenencia").textContent = cp.pertenenciaLabel;
+  document.getElementById("inputPertenencia").placeholder = cp.pertenenciaPlaceholder;
+  document.getElementById("uiAyudaPertenencia").textContent = cp.pertenenciaAyuda;
+
+  document.getElementById("uiLabelContexto").textContent = cp.contextoLabel;
+  document.getElementById("inputContextoOpcional").placeholder = cp.contextoPlaceholder;
+
   document.getElementById("uiNotaConfidencialidad").textContent = CONFIG_ESTUDIO.notaConfidencialidad;
   document.getElementById("uiTextoConsentimiento").textContent = CONFIG_ESTUDIO.textoConsentimiento;
   document.getElementById("uiConsignaGrilla").textContent = CONFIG_ESTUDIO.consignaGrilla;
-  document.getElementById("uiConsignaEntrevista").textContent = CONFIG_ESTUDIO.consignaEntrevista;
+  document.getElementById("uiConsignaCierre").textContent = CONFIG_ESTUDIO.consignaCierre;
 }
 
 function inicializarOrdenPresentacion() {
@@ -74,6 +89,10 @@ function asegurarEstructuraGrilla() {
 
 function getStmt(id) {
   return Q_SET.find(s => s.id === Number(id));
+}
+
+function getColDef(score) {
+  return CONFIG_GRILLA.find(c => c.score === score);
 }
 
 function guardarEstado() {
@@ -152,7 +171,7 @@ function clickSolapa(numSolapa) {
   if (numSolapa === 2) {
     if (state.pasoActual === 0 && !leerYValidarPortada(true)) return;
     if (totalUbicadasEnGrilla() !== Q_SET.length) {
-      mostrarToast(`Debe ubicar las ${Q_SET.length} fichas en la Grilla Q antes de pasar a la entrevista breve.`, "error");
+      mostrarToast(`Debe ubicar las ${Q_SET.length} fichas en la Grilla Q antes de pasar a las Preguntas de cierre.`, "error");
       return;
     }
     irAPaso(2);
@@ -193,7 +212,7 @@ function irAPaso(numPaso, scrollArriba = true) {
     asegurarTarjetaActivaValida();
     renderPasoGrilla();
   }
-  if (numPaso === 2) renderPasoEntrevista();
+  if (numPaso === 2) renderPasoCierre();
 
   if (scrollArriba) window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -204,7 +223,7 @@ function iniciarGrilla() {
   irAPaso(1);
 }
 
-/* ---------------- SOLAPA 2: CODIFICACIÓN DIRECTA SOBRE LA GRILLA Q ---------------- */
+/* ---------------- SOLAPA 2: GRILLA Q + MINI-MAPA + 9 TONOS ---------------- */
 function getUbicacionEnGrilla(stmtId) {
   const numId = Number(stmtId);
   for (const col of CONFIG_GRILLA) {
@@ -239,17 +258,37 @@ function renderPasoGrilla() {
 
   document.getElementById("p1ContadorUbicadas").textContent = `Ubicadas: ${totalUbicadas} / ${totalFrases}`;
   document.getElementById("p1PendientesCount").textContent = pendientes.length;
+  document.getElementById("miniMapResumen").textContent = `${totalUbicadas} / ${totalFrases} ubicadas`;
   actualizarSolapas();
 
-  const btnEnt = document.getElementById("btnIrEntrevista");
-  btnEnt.disabled = (totalUbicadas !== totalFrases);
-  btnEnt.textContent = totalUbicadas === totalFrases
-    ? "Continuar a la Entrevista breve →"
-    : `Continuar a la Entrevista breve (${totalUbicadas}/${totalFrases}) →`;
+  const btnCierre = document.getElementById("btnIrCierre");
+  btnCierre.disabled = (totalUbicadas !== totalFrases);
+  btnCierre.textContent = totalUbicadas === totalFrases
+    ? "Continuar a las Preguntas de cierre →"
+    : `Continuar a las Preguntas de cierre (${totalUbicadas}/${totalFrases}) →`;
 
+  renderMiniMapa();
   renderDockActivo(pendientes);
   renderGrillaBoard();
   renderBandejaPendientes(pendientes);
+}
+
+function renderMiniMapa() {
+  const cont = document.getElementById("miniMapGrid");
+  cont.innerHTML = state.ordenPresentacion.map(id => {
+    const score = getUbicacionEnGrilla(id);
+    const colDef = score ? getColDef(score) : null;
+    const toneCls = colDef ? colDef.tono : "";
+    const activeCls = tarjetaActiva === id ? "is-active" : "";
+    const tip = score ? `Ficha #${id} (ubicada en ${score})` : `Ficha #${id} (pendiente)`;
+    return `<button type="button" class="mm-cell ${toneCls} ${activeCls}" onclick="irAFichaDesdeMiniMapa(${id})" title="${tip}">${String(id).padStart(2, "0")}</button>`;
+  }).join("");
+}
+
+function irAFichaDesdeMiniMapa(stmtId) {
+  tarjetaActiva = Number(stmtId);
+  renderPasoGrilla();
+  document.getElementById("activeDock").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function renderDockActivo(pendientes) {
@@ -268,7 +307,7 @@ function renderDockActivo(pendientes) {
     badge.className = "focus-pill";
     badge.textContent = "Tablero completo (35 / 35)";
     title.textContent = "Todas las fichas fueron ubicadas";
-    textEl.textContent = "Puede tocar cualquier ficha del tablero para leerla completa, moverla o intercambiarla en 2 clics, o continuar a la Solapa 3 (Entrevista breve).";
+    textEl.textContent = "Puede tocar cualquier ficha en el tablero o en el mapa de avance para leerla completa, moverla o intercambiarla en 2 clics, o continuar a las Preguntas de cierre.";
     hintEl.textContent = "";
     btnPrev.style.display = "none";
     btnNext.style.display = "none";
@@ -312,7 +351,7 @@ function renderDockActivo(pendientes) {
     const esActual = actualScore === col.score;
     const lleno = usados >= col.cupo && !esActual;
     return `
-      <button class="qcp-btn ${col.clase} ${lleno ? 'full' : ''} ${esActual ? 'current-col' : ''}"
+      <button class="qcp-btn ${col.tono} ${lleno ? 'full' : ''} ${esActual ? 'current-col' : ''}"
               onclick="ubicarEnColumna(${stmt.id}, '${col.score}')"
               title="${lleno ? 'Columna llena: toca una ficha de esa columna para intercambiarla' : 'Ubicar en ' + col.score}">
         <span>${col.score}</span>
@@ -389,7 +428,7 @@ function intercambiarTarjetas(idA, idB) {
 
 function ubicarEnColumna(stmtId, targetScore) {
   const numId = Number(stmtId);
-  const colDef = CONFIG_GRILLA.find(c => c.score === targetScore);
+  const colDef = getColDef(targetScore);
   if (!colDef) return;
 
   const actualScore = getUbicacionEnGrilla(numId);
@@ -460,7 +499,7 @@ function renderGrillaBoard() {
         const isSel = tarjetaActiva === id;
         const swapCls = (activaEnGrilla && !isSel) ? "swap-ready" : "";
         slotsHtml += `
-          <div class="q-slot filled col-${col.clase} ${isSel ? 'is-selected' : ''} ${swapCls}"
+          <div class="q-slot filled ${col.tono} ${isSel ? 'is-selected' : ''} ${swapCls}"
                draggable="true"
                ondragstart="onDragStart(event, ${id})"
                ondragover="onCardDragOver(event)"
@@ -486,7 +525,7 @@ function renderGrillaBoard() {
            ondragover="onDragOver(event)"
            ondragleave="onDragLeave(event)"
            ondrop="onDropCol(event, '${col.score}')">
-        <div class="q-col-head ${col.clase}">${col.score}</div>
+        <div class="q-col-head ${col.tono}">${col.score}</div>
         <div class="q-col-quota ${completo ? 'complete' : ''}">${ids.length} / ${col.cupo}</div>
         ${slotsHtml}
       </div>
@@ -564,8 +603,8 @@ function renderBandejaPendientes(pendientes) {
   }).join("");
 }
 
-/* ---------------- SOLAPA 3: ENTREVISTA POST-SORT ---------------- */
-function renderPasoEntrevista() {
+/* ---------------- SOLAPA 3: PREGUNTAS DE CIERRE ---------------- */
+function renderPasoCierre() {
   const idsMas4 = state.grilla["+4"] || [];
   const idsMenos4 = state.grilla["-4"] || [];
 
@@ -582,7 +621,7 @@ function renderBloqueExtremo(stmtId, puntaje, cls) {
       <div class="extreme-meta">FICHA #${String(stmt.id).padStart(2, "0")} &middot; PUNTAJE ${puntaje}</div>
       <div class="extreme-quote">“${escapeHtml(stmt.texto)}”</div>
       <textarea class="form-textarea"
-                placeholder="¿Por qué ubicó esta afirmación en ${puntaje}? (Breve explicación)"
+                placeholder="Explique brevemente por qué ubicó esta afirmación en ${puntaje}..."
                 oninput="guardarJustificacion(${stmt.id}, this.value)">${escapeHtml(val)}</textarea>
     </div>
   `;
@@ -641,7 +680,7 @@ async function enviarEncuesta() {
 
   const btn = document.getElementById("btnEnviarEncuesta");
   btn.disabled = true;
-  btn.textContent = "Enviando respuestas...";
+  btn.textContent = "Enviando encuesta...";
 
   ultimoPayload = construirPayloadFinal();
   const url = (CONFIG_ESTUDIO.GOOGLE_SCRIPT_URL || "").trim();
@@ -655,14 +694,14 @@ async function enviarEncuesta() {
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(ultimoPayload)
       });
-      mensajeEstado = "Sus respuestas fueron enviadas y registradas correctamente en la base de datos del estudio. Si lo desea, también puede descargar un comprobante local.";
-      mostrarToast("¡Respuestas enviadas con éxito!", "ok");
+      mensajeEstado = "Sus respuestas fueron enviadas y registradas correctamente en la base de datos de la investigación. Si lo desea, también puede descargar un respaldo local.";
+      mostrarToast("¡Encuesta enviada con éxito!", "ok");
     } catch (err) {
       mensajeEstado = "No se pudo verificar la conexión a internet al enviar. Por favor, toque 'Descargar respaldo CSV' o 'Copiar resumen' y envíelo al equipo de investigación.";
       mostrarToast("Sin conexión: descargue el respaldo CSV", "error");
     }
   } else {
-    mensajeEstado = "Modo local/prueba (URL de Google Sheets aún no configurada en config.js). Puede descargar ahora el archivo CSV listo para R / Ken-Q o el JSON completo.";
+    mensajeEstado = "Modo de prueba local (URL de Google Sheets aún no configurada en config.js). Puede descargar ahora el archivo CSV listo para R / Ken-Q o el JSON completo.";
   }
 
   state.enviado = true;
@@ -677,7 +716,7 @@ async function enviarEncuesta() {
   `;
 
   btn.disabled = false;
-  btn.textContent = "Finalizar y enviar respuestas ✔";
+  btn.textContent = "Finalizar y enviar encuesta ✔";
   irAPaso(3);
 }
 
@@ -723,7 +762,7 @@ function copiarResumen() {
   const vector = [];
   for (let i = 1; i <= Q_SET.length; i++) vector.push(`Q${String(i).padStart(2,"0")}:${p.puntajes_qset[i]}`);
   const txt = [
-    `Q-Sort Salta | ID: ${p.id_participante} | Rol: ${p.pertenencia_rol}`,
+    `Encuesta Q Salta | ID: ${p.id_participante} | Rol: ${p.pertenencia_rol}`,
     `Vector: ${vector.join(", ")}`,
     `+4: ${p.extremos_mas4.map(x => `#${x.id} (${x.justificacion})`).join(" | ")}`,
     `-4: ${p.extremos_menos4.map(x => `#${x.id} (${x.justificacion})`).join(" | ")}`,
