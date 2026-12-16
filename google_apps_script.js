@@ -26,8 +26,8 @@ function doPost(e) {
         "Timestamp_Fin",
         "Duracion_Seg",
         "ID_Participante",
-        "Filiacion_Categoria",
-        "Filiacion_Detalle"
+        "Pertenencia_Rol_Libre",
+        "Contexto_Opcional"
       ];
       for (var i = 1; i <= 35; i++) {
         headers.push("Q" + ("0" + i).slice(-2));
@@ -49,8 +49,8 @@ function doPost(e) {
       data.timestamp_fin || "",
       data.duracion_seg || "",
       data.id_participante || "",
-      data.filiacion_cat || "",
-      data.filiacion_detalle || ""
+      data.pertenencia_rol || "",
+      data.contexto_opcional || ""
     ];
 
     var puntajes = data.puntajes_qset || {};

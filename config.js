@@ -19,26 +19,17 @@ const CONFIG_ESTUDIO = {
     "1. <strong>Ordenamiento directo en la grilla:</strong> ubicar las 35 afirmaciones en una grilla de -4 (mayor desacuerdo) a +4 (mayor acuerdo), pudiendo moverlas o intercambiarlas en cualquier momento.<br>" +
     "2. <strong>Entrevista breve:</strong> explicar en pocas líneas el porqué de las 4 afirmaciones ubicadas en los extremos (+4 y -4).",
 
-  textoConsentimiento:
-    "Comprendo que mi participación es voluntaria, que las respuestas serán tratadas de forma estrictamente anónima y con fines exclusivamente académicos y científicos.",
+  notaConfidencialidad:
+    "Toda la información proporcionada en este formulario será anonimizada y resguardada bajo estricta confidencialidad. Los datos se utilizarán exclusivamente con fines de investigación académica y científica en el marco de esta tesis doctoral (INENCO–CONICET / UNSa), sin divulgación de identidades individuales.",
 
-  // --- Opciones del selector de Filiación Institucional / Rol relativo al estudio ---
-  // (Puedes agregar, quitar o renombrar estas categorías libremente)
-  opcionesFiliacion: [
-    "Organismo público / Gestión gubernamental (Nacional, Provincial o Municipal)",
-    "Ente regulador o empresa prestadora de servicios energéticos",
-    "Sector académico / Ciencia y Técnica (UNSa, CONICET, INTI, etc.)",
-    "Sector profesional, desarrolladores inmobiliarios o proveedores de tecnologías solares",
-    "Organización social, asociación civil o referente comunitario",
-    "Usuario residencial / Ciudadanía",
-    "Otro rol vinculado a la temática"
-  ],
+  textoConsentimiento:
+    "Comprendo que mi participación es voluntaria y acepto que mis respuestas anonimizadas sean analizadas con fines de investigación académica.",
 
   // --- Consignas de cada etapa ---
   consignaGrilla:
-    "Ubique cada afirmación directamente en la grilla desde -4 (mayor desacuerdo) hasta +4 (mayor acuerdo). Las columnas de los extremos son las más importantes; el centro (-1, 0, +1) refleja neutralidad o menor prioridad. Puede mover o intercambiar cualquier tarjeta ya ubicada en 2 clics (o arrastrándola en PC).",
+    "Ubique cada afirmación directamente en el tablero desde -4 (mayor desacuerdo) hasta +4 (mayor acuerdo). Las columnas de los extremos son las más importantes; el centro (-1, 0, +1) refleja neutralidad o menor prioridad. Puede mover o intercambiar cualquier ficha ya ubicada en 2 clics (o arrastrándola en PC).",
   consignaEntrevista:
-    "Para comprender mejor su punto de vista, le pedimos comentar brevemente por qué ubicó las siguientes afirmaciones en los extremos de la grilla (+4 y -4).",
+    "Para comprender mejor su punto de vista, le pedimos comentar brevemente por qué ubicó las siguientes afirmaciones en los extremos del tablero (+4 y -4).",
 
   // --- Comportamiento ---
   // true = cada participante ve las 35 frases en un orden aleatorio distinto en el Paso 1
