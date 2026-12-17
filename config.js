@@ -37,7 +37,7 @@ const CONFIG_ESTUDIO = {
 
     pertenenciaLabel: "Pertenencia institucional, ocupación o rol vinculado al tema *",
     pertenenciaPlaceholder: "Ej.: organismo público, empresa de servicios, docencia/investigación, organización barrial, vecino/a...",
-    pertenenciaAyuda: "Describí brevemente desde qué lugar, actividad o experiencia respondés. Este dato se usará de forma agrupada para describir el conjunto de perspectivas por tipo de actor."
+    pertenenciaAyuda: "Describí brevemente desde qué lugar, actividad o experiencia respondés. Este dato se usará de forma agrupada para describir el conjunto de perspectivas por tipo de actor.",
 
     contextoLabel: "Aclaración adicional de área o trayectoria (opcional)",
     contextoPlaceholder: "Opcional: ámbito específico de trabajo, especialidad o comentario breve de contexto"
