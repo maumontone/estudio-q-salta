@@ -12,18 +12,19 @@ const CONFIG_ESTUDIO = {
   // --- 1. ENCABEZADO Y PREÁMBULO DE PORTADA (EDITABLE AQUÍ) ---
   institucion: "INENCO (CONICET — UNSa) · Doctorado en Ciencias (Área Energías Renovables)",
   titulo: "Planificación energética del hábitat urbano para Salta",
-  subtitulo: "Encuesta de Percepciones Sociales (Metodología Q)",
+  subtitulo: "Estudio de percepciones sociales sobre energía, vivienda y ciudad",
 
   // Preámbulo / contexto de la investigación doctoral (puedes usar párrafos con <br><br>)
   preambuloHtml:
-    "Esta encuesta forma parte de una <strong>investigación doctoral</strong> desarrollada en el Instituto de Investigaciones en Energía No Convencional (INENCO — CONICET / Universidad Nacional de Salta). Su propósito es identificar y analizar las distintas perspectivas sociales existentes en torno a la <strong>planificación energética del hábitat urbano en Salta</strong>.<br><br>" +
-    "No existen respuestas correctas ni incorrectas: el valor del estudio radica en recoger la diversidad real de miradas sobre el acceso a la energía, las viviendas, las tarifas, las prácticas de consumo y la transición solar.",
-
+   "Este estudio forma parte de una <strong>investigación doctoral</strong> desarrollada en el Instituto de Investigaciones en Energía No Convencional (INENCO — CONICET / Universidad Nacional de Salta). Su propósito es conocer las distintas perspectivas que existen en Salta sobre la <strong>planificación energética del hábitat urbano</strong>: el acceso a la energía, las viviendas, las tarifas, las prácticas de consumo y la transición hacia energías renovables.<br><br>" +
+    "No hay respuestas correctas ni incorrectas. Nos interesa tu punto de vista: el valor del estudio radica en recoger la diversidad real de miradas. Este estudio utiliza una metodología participativa conocida como Q, que permite mapear sistemáticamente las distintas perspectivas.<br><br>" +
+    "Tu participación es <strong>voluntaria</strong> y puedes interrumpirla en cualquier momento.",
   resumenPasosHtml:
-    "<strong>¿Cómo funciona este cuestinario? (Duración estimada: 15 a 20 minutos)</strong><br>" +
-    "1. <strong>Portada y datos:</strong> completar una breve identificación interna como participante.<br>" +
-    "2. <strong>Grilla Q:</strong> ordenar 35 afirmaciones directamente en un tablero que va desde -4 (mayor desacuerdo) hasta +4 (mayor acuerdo), pudiendo moverlas o intercambiarlas en cualquier momento.<br>" +
-    "3. <strong>Preguntas de cierre:</strong> responder brevemente por escrito por qué ubicó las 4 afirmaciones seleccionadas en los extremos (+4 y -4).",
+    "<strong>¿Qué tendrás que hacer? (Duración estimada: 15 a 20 minutos)</strong><br>" +
+    "1. <strong>Datos de participación:</strong> completar una breve identificación interna como participante (podes usar nombre o seudónimo).<br>" +
+    "2. <strong>Ordenamiento de frases:</strong> ubicar 35 afirmaciones en un tablero que va de -4 (mayor desacuerdo) a +4 (mayor acuerdo). La grilla tiene forma de campana: hay pocos lugares en los extremos y más en el centro, para que puedas jerarquizar tus preferencias. Puedes mover o intercambiar las frases en cualquier momento.<br>" +
+      "3. <strong>Comentarios finales:</strong> explicar brevemente por qué ubicaste las dos frases en +4 y las dos frases en -4. Hay un campo opcional para comentarios adicionales.<br><br>" +
+    "<em>Tu participación es voluntaria. Puedes interrumpirla en cualquier momento sin dar explicaciones.</em>",
 
   // --- 2. ETIQUETAS Y TEXTOS DE AYUDA DE LA PORTADA (ESCRITURA LIBRE) ---
   camposPortada: {
@@ -31,12 +32,12 @@ const CONFIG_ESTUDIO = {
     subtituloSeccion: "Complete los siguientes campos en sus propias palabras.",
 
     idLabel: "Identificador interno o seudónimo *",
-    idPlaceholder: "Ej.: iniciales, apodo o seudónimo de su elección. O puede introducir su nombre sin más, ya que será anonimizado para este estudio",
-    idAyuda: "Se utiliza únicamente como referencia anónima para diferenciar cada participante del estudio.",
+    idPlaceholder: "Nombre de pila, iniciales, apodo o seudónimo de tu elección.",
+    idAyuda:  "Se usa solo como referencia interna para diferenciar cada participación. No aparecerá en ningún reporte ni publicación.",
 
     pertenenciaLabel: "Pertenencia institucional, ocupación o rol vinculado al tema *",
     pertenenciaPlaceholder: "Ej.: organismo público, empresa de servicios, docencia/investigación, organización barrial, vecino/a...",
-    pertenenciaAyuda: "Escritura libre: describa brevemente desde qué lugar, actividad o experiencia responde.",
+    pertenenciaAyuda: "Describí brevemente desde qué lugar, actividad o experiencia respondés. Este dato se usará de forma agrupada para describir el conjunto de perspectivas por tipo de actor."
 
     contextoLabel: "Aclaración adicional de área o trayectoria (opcional)",
     contextoPlaceholder: "Opcional: ámbito específico de trabajo, especialidad o comentario breve de contexto"
