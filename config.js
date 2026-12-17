@@ -17,14 +17,13 @@ const CONFIG_ESTUDIO = {
   // Preámbulo / contexto de la investigación doctoral (puedes usar párrafos con <br><br>)
   preambuloHtml:
    "Este estudio forma parte de una <strong>investigación doctoral</strong> desarrollada en el Instituto de Investigaciones en Energía No Convencional (INENCO — CONICET / Universidad Nacional de Salta). Su propósito es conocer las distintas perspectivas que existen en Salta sobre la <strong>planificación energética del hábitat urbano</strong>: el acceso a la energía, las viviendas, las tarifas, las prácticas de consumo y la transición hacia energías renovables.<br><br>" +
-    "No hay respuestas correctas ni incorrectas. Nos interesa tu punto de vista: el valor del estudio radica en recoger la diversidad real de miradas. Este estudio utiliza una metodología participativa conocida como Q, que permite mapear sistemáticamente las distintas perspectivas.<br><br>" +
+    "No hay respuestas correctas ni incorrectas. Nos interesa tu punto de vista: el valor del estudio radica en recoger la diversidad real de miradas. Este estudio utiliza una herramienta participativa conocida como Metodolgía Q, que permite mapear sistemáticamente las distintas perspectivas.<br><br>" +
     "Tu participación es <strong>voluntaria</strong> y puedes interrumpirla en cualquier momento.",
   resumenPasosHtml:
     "<strong>¿Qué tendrás que hacer? (Duración estimada: 15 a 20 minutos)</strong><br>" +
     "1. <strong>Datos de participación:</strong> completar una breve identificación interna como participante (podes usar nombre o seudónimo).<br>" +
     "2. <strong>Ordenamiento de frases:</strong> ubicar 35 afirmaciones en un tablero que va de -4 (mayor desacuerdo) a +4 (mayor acuerdo). La grilla tiene forma de campana: hay pocos lugares en los extremos y más en el centro, para que puedas jerarquizar tus preferencias. Puedes mover o intercambiar las frases en cualquier momento.<br>" +
-      "3. <strong>Comentarios finales:</strong> explicar brevemente por qué ubicaste las dos frases en +4 y las dos frases en -4. Hay un campo opcional para comentarios adicionales.<br><br>" +
-    "<em>Tu participación es voluntaria. Puedes interrumpirla en cualquier momento sin dar explicaciones.</em>",
+    "3. <strong>Comentarios finales:</strong> explicar brevemente por qué ubicaste las dos frases en +4 y las dos frases en -4. Hay un campo opcional para comentarios adicionales.<br><br>",
 
   // --- 2. ETIQUETAS Y TEXTOS DE AYUDA DE LA PORTADA (ESCRITURA LIBRE) ---
   camposPortada: {
