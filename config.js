@@ -20,9 +20,9 @@ const CONFIG_ESTUDIO = {
     "No existen respuestas correctas ni incorrectas: el valor del estudio radica en recoger la diversidad real de miradas sobre el acceso a la energía, las viviendas, las tarifas, las prácticas de consumo y la transición solar.",
 
   resumenPasosHtml:
-    "<strong>¿Cómo funciona esta encuesta? (Duración estimada: 15 a 20 minutos)</strong><br>" +
-    "1. <strong>Portada y datos:</strong> completar una breve identificación anónima en escritura libre.<br>" +
-    "2. <strong>Grilla Q:</strong> ordenar 35 afirmaciones directamente en un tablero desde -4 (mayor desacuerdo) hasta +4 (mayor acuerdo), pudiendo moverlas o intercambiarlas en cualquier momento.<br>" +
+    "<strong>¿Cómo funciona este cuestinario? (Duración estimada: 15 a 20 minutos)</strong><br>" +
+    "1. <strong>Portada y datos:</strong> completar una breve identificación interna como participante.<br>" +
+    "2. <strong>Grilla Q:</strong> ordenar 35 afirmaciones directamente en un tablero que va desde -4 (mayor desacuerdo) hasta +4 (mayor acuerdo), pudiendo moverlas o intercambiarlas en cualquier momento.<br>" +
     "3. <strong>Preguntas de cierre:</strong> responder brevemente por escrito por qué ubicó las 4 afirmaciones seleccionadas en los extremos (+4 y -4).",
 
   // --- 2. ETIQUETAS Y TEXTOS DE AYUDA DE LA PORTADA (ESCRITURA LIBRE) ---
@@ -30,9 +30,9 @@ const CONFIG_ESTUDIO = {
     tituloSeccion: "Datos del participante",
     subtituloSeccion: "Complete los siguientes campos en sus propias palabras.",
 
-    idLabel: "Identificador o seudónimo *",
-    idPlaceholder: "Ej.: iniciales, apodo o seudónimo de su elección",
-    idAyuda: "Se utiliza únicamente como referencia anónima para diferenciar cada encuesta.",
+    idLabel: "Identificador interno o seudónimo *",
+    idPlaceholder: "Ej.: iniciales, apodo o seudónimo de su elección. O puede introducir su nombre sin más, ya que será anonimizado para este estudio",
+    idAyuda: "Se utiliza únicamente como referencia anónima para diferenciar cada participante del estudio.",
 
     pertenenciaLabel: "Pertenencia institucional, ocupación o rol vinculado al tema *",
     pertenenciaPlaceholder: "Ej.: organismo público, empresa de servicios, docencia/investigación, organización barrial, vecino/a...",
